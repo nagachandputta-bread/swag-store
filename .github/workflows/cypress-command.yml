@@ -1,0 +1,29 @@
+name: Cypress command
+
+on:
+  repository_dispatch:
+    types: ['cypress-command']
+
+jobs:
+  test-comment:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Print event 🖨️
+        run: echo "${{ toJson(github.event.client_payload.slash_command) }}"
+
+      - name: Checkout repo 🛎️
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Print branches 🕊️
+        run: git branch -a -v
+
+      - name: Check out the reference branch ${{ github.event.client_payload.slash_command.args.named.ref }}
+        run: git checkout ${{ github.event.client_payload.slash_command.args.named.ref }}
+
+      - name: Print branches again 🕊️
+        run: git branch -a -v
+
+      - name: Changed files in this branch
+        run: git diff --name-only --diff-filter=AMR origin/main
